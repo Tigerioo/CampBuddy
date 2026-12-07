@@ -1,0 +1,23 @@
+## Interface: 16001, 16000, 11508
+## Title: |cFFD4A853CampBuddy|r · 露营管家
+## Title-zhCN: |cFFD4A853CampBuddy|r · 露营管家
+## Notes: WoW Forever compliant camping & tent companion — tracks your own and alt tent/sleeping-bag cooldowns, syncs guild & friend camps with map waypoints, displays all 14 camp buffs with class-buff conflict hints, and offers a friendly free-host mode.
+## Notes-zhCN: 《魔兽世界：无限》公益露营管家——实时监控自身与全账号小号帐篷/营火/双倍经验状态，公会与好友静默同步活跃营地一键导航求组，内置 14 项露营地全 Buff 图鉴与缺口呼唤，支持免费公益互助接待。
+## Author: Tigerio
+## Version: 0.1.0
+## IconTexture: 4624631
+## X-Category: Social
+## SavedVariables: CampBuddyDB
+## SavedVariablesPerCharacter: CampBuddyCharDB
+
+Core\Compat.lua
+Core\State.lua
+Systems\CampStatus.lua
+Systems\BuffAdvisor.lua
+Systems\CampSync.lua
+Systems\FreeHost.lua
+UI\MainFrame.lua
+UI\MiniHud.lua
+UI\ToastAlert.lua
+UI\MinimapButton.lua
+Init.lua

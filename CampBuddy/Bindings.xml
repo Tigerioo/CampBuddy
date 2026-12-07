@@ -1,0 +1,10 @@
+<Bindings>
+    <Binding name="CLICK CampBuddyCampfireButton:LeftButton" category="CampBuddy"/>
+    <Binding name="CLICK CampBuddySelfMarkButton:LeftButton" category="CampBuddy"/>
+    <Binding name="CAMPBUDDY_TOGGLE_UI" category="CampBuddy">
+        if CampBuddy and CampBuddy.ToggleMainUI then CampBuddy:ToggleMainUI() end
+    </Binding>
+    <Binding name="CAMPBUDDY_TOGGLE_HUD" category="CampBuddy">
+        if CampBuddy and CampBuddy.ToggleMiniHud then CampBuddy:ToggleMiniHud() end
+    </Binding>
+</Bindings>
