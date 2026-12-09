@@ -16,8 +16,10 @@ Systems\CampStatus.lua
 Systems\BuffAdvisor.lua
 Systems\CampSync.lua
 Systems\FreeHost.lua
+Systems\TentReminder.lua
 UI\MainFrame.lua
 UI\MiniHud.lua
 UI\ToastAlert.lua
+UI\ReminderBanner.lua
 UI\MinimapButton.lua
 Init.lua

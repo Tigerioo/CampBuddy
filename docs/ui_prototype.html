@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>CampBuddy · 露营管家 UI 原型图</title>
+<style>
+  :root {
+    --bg-dark: rgba(20, 20, 26, 0.96);
+    --bg-card: rgba(33, 33, 41, 0.95);
+    --bg-strip: rgba(28, 28, 36, 0.96);
+    --bg-page: rgba(25, 25, 31, 0.94);
+    --bg-btn: rgba(46, 46, 56, 0.96);
+    --bg-btn-active: rgba(77, 59, 28, 0.98);
+    --border-gold: rgba(212, 168, 83, 0.92);
+    --border-subtle: rgba(82, 82, 97, 0.85);
+    --gold: #D4A853;
+    --green: #4ADE80;
+    --amber: #FBBF24;
+    --cyan: #38BDF8;
+    --red: #F87171;
+    --muted: #9CA3AF;
+    --dim: #6B7280;
+    --text: #ECEEF2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0B0D12;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==================== LAYOUT MODES ==================== */
+  .mode-interactive {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 28% 72%, rgba(235, 130, 42, 0.22) 0%, rgba(235, 130, 42, 0) 42%),
+      radial-gradient(circle at 75% 25%, rgba(65, 105, 165, 0.16) 0%, rgba(12, 16, 24, 0) 48%),
+      linear-gradient(135deg, #10141E 0%, #17151C 52%, #1E1713 100%);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .mode-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: rgba(16, 18, 24, 0.85);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .mode-bar button {
+    background: var(--bg-btn);
+    border: 1px solid var(--border-subtle);
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .mode-bar button.active {
+    background: var(--bg-btn-active);
+    border-color: var(--border-gold);
+    color: #FFE08C;
+  }
+
+  /* Overview viewport (16:9 simulated WoW screen) */
+  .wow-viewport {
+    position: relative;
+    width: 1280px;
+    height: 740px;
+    border: 1px solid rgba(212, 168, 83, 0.35);
+    border-radius: 8px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 28% 62%, rgba(255, 146, 54, 0.28) 0%, rgba(255, 120, 30, 0.06) 28%, transparent 55%),
+      radial-gradient(circle at 30% 60%, rgba(255, 210, 120, 0.20) 0%, transparent 14%),
+      radial-gradient(circle at 75% 20%, rgba(88, 130, 195, 0.14) 0%, transparent 45%),
+      linear-gradient(180deg, #121722 0%, #191B24 45%, #231D1A 78%, #181412 100%);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Subtle campfire scene silhouette on left */
+  .scene-label {
+    position: absolute;
+    left: 28px;
+    top: 22px;
+    font-size: 12px;
+    color: rgba(212, 168, 83, 0.85);
+    background: rgba(15, 16, 22, 0.72);
+    border: 1px solid rgba(212, 168, 83, 0.35);
+    padding: 6px 12px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+  .scene-campfire {
+    position: absolute;
+    left: 112px;
+    top: 255px;
+    width: 290px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .scene-tent-glow {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 174, 72, 0.42) 0%, rgba(212, 120, 42, 0.14) 45%, transparent 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed rgba(212, 168, 83, 0.25);
+  }
+  .scene-tent-caption {
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(236, 224, 195, 0.78);
+    line-height: 1.6;
+  }
+  .callout-pill {
+    position: absolute;
+    font-size: 11px;
+    color: #FFE4A3;
+    background: rgba(28, 22, 12, 0.90);
+    border: 1px solid rgba(212, 168, 83, 0.72);
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* 4-tabs showcase grid */
+  .tabs-grid {
+    width: 1840px;
+    padding: 28px 30px 32px;
+    background: linear-gradient(160deg, #0D1017 0%, #14141D 55%, #1A1613 100%);
+  }
+  .tabs-grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(212, 168, 83, 0.35);
+  }
+  .tabs-grid-header h1 {
+    font-size: 20px;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .tabs-grid-header span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tabs-grid-row {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .tab-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .tab-col-caption {
+    font-size: 13px;
+    font-weight: 600;
+    color: #F3D999;
+    background: rgba(34, 28, 18, 0.85);
+    border: 1px solid rgba(212, 168, 83, 0.45);
+    padding: 4px 14px;
+    border-radius: 14px;
+  }
+
+  /* ==================== MAINFRAME (436 x 580) ==================== */
+  .cb-main {
+    width: 436px;
+    height: 580px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    position: relative;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68);
+    user-select: none;
+  }
+
+  .cb-header {
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; height: 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 6px 0 10px;
+    gap: 4px;
+  }
+  .cb-title {
+    width: 155px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .cb-badge {
+    width: 104px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .cb-badge.active { color: var(--green); }
+  .cb-badge.paused { color: var(--amber); }
+
+  .cb-btn {
+    background: var(--bg-btn);
+    border: 1px solid var(--border-subtle);
+    color: #F2EDE0;
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .cb-btn:hover {
+    background: rgba(64, 56, 41, 0.98);
+    border-color: var(--border-gold);
+  }
+  .cb-btn.active {
+    background: var(--bg-btn-active);
+    border-color: var(--border-gold);
+    color: #FFE08C;
+  }
+  .cb-btn.tiny {
+    font-size: 11px;
+    padding: 0 1px;
+  }
+
+  .cb-strip {
+    position: absolute;
+    top: 52px; left: 6px; right: 6px; height: 26px;
+    background: var(--bg-strip);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .cb-strip-xp { width: 178px; color: var(--amber); font-weight: 500; }
+  .cb-strip-fire { width: 86px; text-align: center; color: var(--green); font-weight: 600; }
+  .cb-strip-honor { flex: 1; text-align: right; color: var(--gold); }
+
+  .cb-tabbar {
+    position: absolute;
+    top: 82px; left: 6px; right: 6px; height: 26px;
+    display: flex;
+    gap: 5px;
+  }
+  .cb-tab {
+    width: 102px;
+    height: 26px;
+  }
+
+  .cb-page {
+    position: absolute;
+    top: 112px; left: 6px; right: 6px; bottom: 6px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+
+  /* ---- Tab 1: 我的营地 ---- */
+  .camp-actions {
+    position: absolute;
+    top: 8px; left: 8px; right: 8px;
+    display: flex;
+    gap: 6px;
+  }
+  .sec-hdr {
+    position: absolute;
+    left: 10px; right: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .party-row {
+    position: absolute;
+    left: 8px; right: 8px; height: 26px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 8px;
+    font-size: 11px;
+  }
+  .party-name { width: 146px; font-weight: 500; }
+  .party-st { flex: 1; }
+  .party-btns { display: flex; gap: 4px; }
+
+  .queue-bar {
+    position: absolute;
+    top: 175px; left: 10px; right: 8px; height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cb-input {
+    background: #0F0F14;
+    border: 1px solid var(--border-subtle);
+    color: var(--text);
+    font-size: 11px;
+    padding: 0 5px;
+    outline: none;
+  }
+  .queue-box {
+    position: absolute;
+    top: 198px; left: 8px; right: 8px; height: 64px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .queue-item {
+    height: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #E0E3EB;
+  }
+
+  .alts-bar {
+    position: absolute;
+    top: 267px; left: 10px; right: 8px; height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .alts-pager { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #C7CBD4; }
+  .alt-row {
+    position: absolute;
+    left: 8px; right: 8px; height: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 6px;
+    font-size: 10.5px;
+  }
+  .alt-name { width: 116px; white-space: nowrap; }
+  .alt-info { flex: 1; color: #CDD1DB; white-space: nowrap; }
+
+  /* ---- Tab 2: 公会&好友 ---- */
+  .radar-top {
+    position: absolute;
+    top: 8px; left: 8px; right: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .camp-card {
+    position: absolute;
+    left: 8px; right: 8px; height: 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 4px 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .camp-card-info { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .camp-card-top { font-size: 11px; white-space: nowrap; }
+  .camp-card-sub { font-size: 10px; color: #ADB6C7; white-space: nowrap; }
+  .camp-card-ops { display: flex; gap: 4px; flex-shrink: 0; }
+  .peer-row {
+    position: absolute;
+    left: 8px; right: 8px; height: 23px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    font-size: 10.5px;
+    color: #E0E5F0;
+    white-space: nowrap;
+  }
+
+  /* ---- Tab 3: 营地Buff ---- */
+  .buff-card {
+    position: absolute;
+    width: 200px;
+    height: 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .buff-card.st-active {
+    background: rgba(25, 51, 36, 0.94);
+    border-color: rgba(74, 222, 128, 0.8);
+  }
+  .buff-card.st-alt {
+    background: rgba(25, 43, 56, 0.94);
+    border-color: rgba(56, 189, 248, 0.8);
+  }
+  .buff-card.st-owned {
+    border-color: var(--border-gold);
+  }
+  .buff-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+  .buff-name { color: #F2F3F7; font-weight: 500; }
+  .buff-st { font-size: 10px; font-weight: 600; }
+  .buff-eff { font-size: 10px; color: #B8C0CC; }
+  .buff-bottom {
+    position: absolute;
+    left: 10px; right: 8px; bottom: 8px; height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ---- Tab 4: 公益设置 ---- */
+  .chk-row {
+    position: absolute;
+    width: 194px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #E5E8ED;
+    cursor: pointer;
+  }
+  .chk-box {
+    width: 14px;
+    height: 14px;
+    background: #1A1A1F;
+    border: 1px solid var(--border-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+  .chk-box.on {
+    background: rgba(36, 87, 51, 1);
+    border-color: var(--green);
+  }
+  .honor-card {
+    position: absolute;
+    top: 346px; left: 8px; right: 8px; height: 64px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ==================== AUXILIARY WIDGETS ==================== */
+  /* MiniHud (276 x 36) */
+  .cb-minihud {
+    width: 276px;
+    height: 36px;
+    background: rgba(20, 20, 26, 0.90);
+    border: 1px solid rgba(212, 168, 83, 0.88);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    gap: 3px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  }
+  .hud-cell {
+    height: 28px;
+    background: rgba(33, 33, 41, 0.94);
+    border: 1px solid rgba(71, 71, 87, 0.82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+  }
+  .hud-cell-t { font-size: 9.5px; color: #BDC2CC; }
+  .hud-cell-v { font-size: 10.5px; font-weight: 600; }
+  .hud-fire {
+    width: 34px; height: 28px;
+    background: rgba(26, 56, 33, 0.95);
+    border: 1px solid rgba(74, 222, 128, 0.85);
+    color: var(--green);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ToastAlert (316 x 74) */
+  .cb-toast {
+    width: 316px;
+    height: 74px;
+    background: rgba(20, 20, 26, 0.96);
+    border: 1px solid var(--border-gold);
+    padding: 7px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  }
+  .toast-title { font-size: 11.5px; font-weight: 600; }
+  .toast-sub { font-size: 10.5px; color: #BFC7D6; }
+  .toast-ops { display: flex; justify-content: space-between; align-items: center; }
+
+  /* Minimap + MinimapButton */
+  .wow-minimap {
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 52% 48%, #344438 0%, #24302B 52%, #171E22 100%);
+    border: 3px solid #6E5934;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.7), 0 8px 24px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  .minimap-label {
+    position: absolute;
+    top: -22px; left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: #E7D5A8;
+    text-shadow: 0 1px 2px #000;
+  }
+  .minimap-pin {
+    position: absolute;
+    left: 72px; top: 60px;
+    width: 10px; height: 10px;
+    background: #FBBF24;
+    border: 1.5px solid #FFF;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px #FBBF24;
+  }
+  .cb-minimap-btn {
+    position: absolute;
+    left: -8px;
+    bottom: 18px;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3E2C15 0%, #17151A 78%);
+    border: 2px solid #D4A853;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.75);
+    font-size: 14px;
+    color: #F8D179;
+    font-weight: 700;
+  }
+
+  /* Class Colors */
+  .c-mage    { color: #69CCF0; }
+  .c-paladin { color: #F58CBA; }
+  .c-priest  { color: #FFFFFF; }
+  .c-hunter  { color: #ABD473; }
+  .c-warrior { color: #C79C6E; }
+  .c-rogue   { color: #FFF569; }
+  .c-druid   { color: #FF7D0A; }
+  .c-warlock { color: #9482C9; }
+  .c-green   { color: var(--green); }
+  .c-amber   { color: var(--amber); }
+  .c-cyan    { color: var(--cyan); }
+  .c-red     { color: var(--red); }
+  .c-muted   { color: var(--muted); }
+  .c-dim     { color: var(--dim); }
+  .c-gold    { color: var(--gold); }
+
+  /* Floating tooltip sample in Buffs tab */
+  .sample-tooltip {
+    position: absolute;
+    left: 14px;
+    bottom: 42px;
+    width: 396px;
+    background: rgba(12, 13, 18, 0.96);
+    border: 1px solid rgba(212, 168, 83, 0.85);
+    padding: 6px 8px;
+    font-size: 10px;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.7);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+const BUFF_DATA = [
+  // EXP 4
+  { key:"senior_tent", group:"EXP", name:"资深探险帐篷", st:"[已获] 52m", cls:"st-active", stCol:"c-green", eff:"20% 休息经验" },
+  { key:"sleeping_bag", group:"EXP", name:"舒适睡袋", st:"[已获] 112m", cls:"st-active", stCol:"c-green", eff:"+3% 经验 (2h)" },
+  { key:"food", group:"EXP", name:"烹饪·食物", st:"[已获] 48m", cls:"st-active", stCol:"c-green", eff:"+5% 杀怪经验" },
+  { key:"leather_tent", group:"EXP", name:"制皮·营地帐篷", st:"[职业替代]", cls:"st-alt", stCol:"c-cyan", eff:"5% 休息经验（与资深互斥）" },
+  // PROF 9 + UTIL 1
+  { key:"fishing", group:"PROF", name:"钓鱼·鱼缸", st:"[职业替代]", cls:"st-alt", stCol:"c-cyan", eff:"全属性+8%（已有王者祝福）" },
+  { key:"firstaid", group:"PROF", name:"急救·急救包", st:"[已获] 55m", cls:"st-active", stCol:"c-green", eff:"耐力+56" },
+  { key:"enchanting", group:"PROF", name:"附魔·鲁特琴", st:"[已获] 55m", cls:"st-active", stCol:"c-green", eff:"护甲+308 / 全抗+22" },
+  { key:"mining", group:"PROF", name:"采矿·磁石", st:"[已获] 55m", cls:"st-active", stCol:"c-green", eff:"近战攻强+90" },
+  { key:"blacksmithing", group:"PROF", name:"锻造·磨刀轮", st:"[已获] 55m", cls:"st-active", stCol:"c-green", eff:"力量+34" },
+  { key:"skinning", group:"PROF", name:"剥皮·营地座椅", st:"[未获]", cls:"", stCol:"c-dim", eff:"物理与法术暴击+2%" },
+  { key:"herbalism", group:"PROF", name:"采药·熏香蜡烛", st:"[未获]", cls:"", stCol:"c-dim", eff:"智力+25" },
+  { key:"alchemy", group:"PROF", name:"炼金·法力之井", st:"[未获]", cls:"", stCol:"c-dim", eff:"每5秒回蓝+29" },
+  { key:"tailoring", group:"PROF", name:"裁缝·阵营旗帜", st:"[已获] 55m", cls:"st-active", stCol:"c-green", eff:"精神+32" },
+  { key:"engineering", group:"UTIL", name:"工程·修理机器人", st:"[可放置]", cls:"st-owned", stCol:"c-gold", eff:"修理装备 / 卖材料" },
+];
+
+function renderMainFrame(activeTab, interactiveId) {
+  const tabs = [
+    { id:"camp", label:"我的营地" },
+    { id:"radar", label:"公会&好友" },
+    { id:"buffs", label:"营地Buff" },
+    { id:"settings", label:"公益设置" },
+  ];
+  const tabBtns = tabs.map(t => `
+    <div class="cb-btn cb-tab ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}" ${interactiveId ? `onclick="switchTab('${t.id}')"` : ''}>${t.label}</div>
+  `).join("");
+
+  let pageHtml = "";
+  if (activeTab === "camp") {
+    pageHtml = `
+      <div class="camp-actions">
+        <div class="cb-btn" style="width:96px;height:26px;">放营火</div>
+        <div class="cb-btn" style="width:86px;height:26px;">标大饼</div>
+        <div class="cb-btn" style="width:114px;height:26px;">发公会公告</div>
+        <div class="cb-btn" style="width:86px;height:26px;">采光环</div>
+      </div>
+
+      <div class="sec-hdr" style="top:42px;">当前小队轮换（4/4 名客人）</div>
+      <div class="party-row" style="top:60px;">
+        <div class="party-name c-paladin">李 四</div>
+        <div class="party-st c-cyan">已完成 [已保护]</div>
+        <div class="party-btns">
+          <div class="cb-btn tiny active" style="width:24px;height:20px;">保</div>
+          <div class="cb-btn tiny" style="width:24px;height:20px;">踢</div>
+        </div>
+      </div>
+      <div class="party-row" style="top:88px;">
+        <div class="party-name c-hunter">王 五</div>
+        <div class="party-st c-amber">已完成 - 即将腾位</div>
+        <div class="party-btns">
+          <div class="cb-btn tiny" style="width:24px;height:20px;">保</div>
+          <div class="cb-btn tiny" style="width:24px;height:20px;">踢</div>
+        </div>
+      </div>
+      <div class="party-row" style="top:116px;">
+        <div class="party-name c-priest">赵 六</div>
+        <div class="party-st c-amber">烤火坐下中</div>
+        <div class="party-btns">
+          <div class="cb-btn tiny" style="width:24px;height:20px;">保</div>
+          <div class="cb-btn tiny" style="width:24px;height:20px;">踢</div>
+        </div>
+      </div>
+      <div class="party-row" style="top:144px;">
+        <div class="party-name c-druid">孙 七</div>
+        <div class="party-st c-muted">等待入座</div>
+        <div class="party-btns">
+          <div class="cb-btn tiny" style="width:24px;height:20px;">保</div>
+          <div class="cb-btn tiny" style="width:24px;height:20px;">踢</div>
+        </div>
+      </div>
+
+      <div class="queue-bar">
+        <span style="font-size:12px;font-weight:600;color:var(--gold);width:116px;">排队等待 (2)</span>
+        <input class="cb-input" style="width:128px;height:20px;margin-left:auto;" value="" placeholder="输入名 姓补组..." readonly />
+        <div class="cb-btn" style="width:46px;height:20px;">补组</div>
+        <div class="cb-btn" style="width:58px;height:20px;">清排队</div>
+      </div>
+      <div class="queue-box">
+        <div class="queue-item">
+          <span>1. <span class="c-warrior">陈 八</span> <span class="c-muted">[公会插件]</span></span>
+          <div class="cb-btn tiny" style="width:24px;height:16px;">删</div>
+        </div>
+        <div class="queue-item">
+          <span>2. <span class="c-rogue">周 九</span> <span class="c-muted">[好友口令]</span></span>
+          <div class="cb-btn tiny" style="width:24px;height:16px;">删</div>
+        </div>
+      </div>
+
+      <div class="alts-bar">
+        <span style="font-size:12px;font-weight:600;color:var(--gold);">全账号小号冷却（就绪优先）</span>
+        <div class="alts-pager">
+          <div class="cb-btn tiny" style="width:24px;height:20px;">&lt;</div>
+          <span style="width:30px;text-align:center;">1/2</span>
+          <div class="cb-btn tiny" style="width:24px;height:20px;">&gt;</div>
+        </div>
+      </div>
+      <div class="alt-row" style="top:292px;">
+        <div class="alt-name"><span class="c-priest">林 浅</span> <span class="c-muted">42</span></div>
+        <div class="alt-info"><span class="c-green">帐篷好</span> | <span class="c-green">睡袋好</span> | 双倍 15%</div>
+        <div class="cb-btn tiny" style="width:24px;height:20px;">删</div>
+      </div>
+      <div class="alt-row" style="top:323px;">
+        <div class="alt-name"><span class="c-warrior">陆 远</span> <span class="c-muted">58</span></div>
+        <div class="alt-info"><span class="c-green">帐篷好</span> | 睡袋:18分 | 双倍 60%</div>
+        <div class="cb-btn tiny" style="width:24px;height:20px;">删</div>
+      </div>
+      <div class="alt-row" style="top:354px;">
+        <div class="alt-name"><span class="c-rogue">苏 影</span> <span class="c-muted">60</span></div>
+        <div class="alt-info">帐篷:14分 | <span class="c-green">睡袋好</span> | 双倍 0%</div>
+        <div class="cb-btn tiny" style="width:24px;height:20px;">删</div>
+      </div>
+      <div class="alt-row" style="top:385px;">
+        <div class="alt-name"><span class="c-mage">张 三</span> <span class="c-muted">45</span></div>
+        <div class="alt-info">帐篷:48分 | 睡袋:36分 | <span class="c-amber">双倍 135%</span></div>
+        <div class="cb-btn tiny" style="width:24px;height:20px;">删</div>
+      </div>
+      <div class="alt-row" style="top:416px;">
+        <div class="alt-name"><span class="c-warlock">叶 寒</span> <span class="c-muted">31</span></div>
+        <div class="alt-info">帐篷:55分 | <span class="c-dim">无睡袋</span> | 双倍 92%</div>
+        <div class="cb-btn tiny" style="width:24px;height:20px;">删</div>
+      </div>
+    `;
+  } else if (activeTab === "radar") {
+    pageHtml = `
+      <div class="radar-top">
+        <div class="cb-btn" style="width:90px;height:24px;">刷新雷达</div>
+        <div class="cb-btn active" style="width:118px;height:24px;">公会共享:开</div>
+        <div class="cb-btn active" style="width:118px;height:24px;">好友共享:开</div>
+      </div>
+      <div class="sec-hdr" style="top:40px;">正在开放的营地（3 个）</div>
+
+      <div class="camp-card" style="top:58px;">
+        <div class="camp-card-info">
+          <div class="camp-card-top"><span class="c-green">[公会]</span> <span class="c-paladin">李 四</span> <span class="c-green">开放</span> 12:40 2/5</div>
+          <div class="camp-card-sub">铁炉堡大门 (54.2, 38.7) | 睡袋/钓鱼/急救/附魔</div>
+        </div>
+        <div class="camp-card-ops">
+          <div class="cb-btn" style="width:46px;height:24px;">导航</div>
+          <div class="cb-btn active" style="width:46px;height:24px;">求组</div>
+        </div>
+      </div>
+      <div class="camp-card" style="top:103px;">
+        <div class="camp-card-info">
+          <div class="camp-card-top"><span class="c-cyan">[好友]</span> <span class="c-hunter">王 五</span> <span class="c-green">开放</span> 09:15 3/5</div>
+          <div class="camp-card-sub">暴风城门口 (61.8, 72.4) | 睡袋/采矿/剥皮</div>
+        </div>
+        <div class="camp-card-ops">
+          <div class="cb-btn" style="width:46px;height:24px;">导航</div>
+          <div class="cb-btn active" style="width:46px;height:24px;">求组</div>
+        </div>
+      </div>
+      <div class="camp-card" style="top:148px;">
+        <div class="camp-card-info">
+          <div class="camp-card-top"><span class="c-green">[公会]</span> <span class="c-priest">赵 六</span> <span class="c-amber">暂停</span> 06:02 5/5</div>
+          <div class="camp-card-sub">东瘟疫圣光之愿 (75.6, 52.1) | 炼金/采药/裁缝</div>
+        </div>
+        <div class="camp-card-ops">
+          <div class="cb-btn" style="width:46px;height:24px;">导航</div>
+          <div class="cb-btn" style="width:46px;height:24px;">求组</div>
+        </div>
+      </div>
+
+      <div class="sec-hdr" style="top:288px;">在线待命互助成员（5 人）</div>
+      <div class="peer-row" style="top:306px;"><span class="c-green">[会]</span>&nbsp;<span class="c-druid">孙 七</span>&nbsp;<span class="c-green">帐篷好</span>&nbsp;<span class="c-green">睡袋好</span>&nbsp;<span class="c-muted">| 采药/炼金/钓鱼</span></div>
+      <div class="peer-row" style="top:331px;"><span class="c-green">[会]</span>&nbsp;<span class="c-warrior">陈 八</span>&nbsp;<span class="c-green">帐篷好</span>&nbsp;<span class="c-muted">睡袋:22分 | 采矿/锻造/急救</span></div>
+      <div class="peer-row" style="top:356px;"><span class="c-cyan">[友]</span>&nbsp;<span class="c-rogue">周 九</span>&nbsp;<span class="c-green">帐篷好</span>&nbsp;<span class="c-green">睡袋好</span>&nbsp;<span class="c-muted">| 剥皮/制皮/工程</span></div>
+      <div class="peer-row" style="top:381px;"><span class="c-green">[会]</span>&nbsp;<span class="c-mage">林 浅</span>&nbsp;帐篷:16分&nbsp;<span class="c-green">睡袋好</span>&nbsp;<span class="c-muted">| 附魔/裁缝/烹饪</span></div>
+      <div class="peer-row" style="top:406px;"><span class="c-cyan">[友]</span>&nbsp;<span class="c-warlock">叶 寒</span>&nbsp;帐篷:41分&nbsp;<span class="c-muted">| 钓鱼/急救</span></div>
+    `;
+  } else if (activeTab === "buffs") {
+    let expIdx = 0, profIdx = 0;
+    const cards = BUFF_DATA.map(b => {
+      let left, top;
+      if (b.group === "EXP") {
+        left = 8 + (expIdx % 2) * 208;
+        top = 26 + Math.floor(expIdx / 2) * 46;
+        expIdx++;
+      } else {
+        left = 8 + (profIdx % 2) * 208;
+        top = 142 + Math.floor(profIdx / 2) * 46;
+        profIdx++;
+      }
+      return `
+        <div class="buff-card ${b.cls}" style="left:${left}px;top:${top}px;">
+          <div class="buff-card-top">
+            <span class="buff-name">${b.name}</span>
+            <span class="buff-st ${b.stCol}">${b.st}</span>
+          </div>
+          <div class="buff-eff">${b.eff}</div>
+        </div>
+      `;
+    }).join("");
+
+    pageHtml = `
+      <div class="sec-hdr" style="top:8px;">经验核心 4 件套</div>
+      <div class="sec-hdr" style="top:124px;">9 大专业属性 Buff &amp; 工程设施（悬停看 1/2/3 阶详情）</div>
+      ${cards}
+      <div class="sample-tooltip">
+        <span class="c-gold" style="font-weight:600;">悬停示例 · 钓鱼·鱼缸</span>：鱼缸(20) / 钓具架(140) / 钓鱼小屋(300) ·
+        <span class="c-green">全属性 +8%</span> · <span class="c-cyan">互斥：王者祝福（已替代，无需重坐）</span>
+      </div>
+      <div class="buff-bottom">
+        <span style="font-size:11px;color:var(--gold);font-weight:600;">专业 Buff：6/9（缺 3 项）</span>
+        <div style="display:flex;gap:6px;">
+          <div class="cb-btn" style="width:112px;height:26px;">发缺口到小队</div>
+          <div class="cb-btn active" style="width:112px;height:26px;">发缺口到公会</div>
+        </div>
+      </div>
+    `;
+  } else if (activeTab === "settings") {
+    const leftDefs = [
+      ["允许公会成员", true],
+      ["允许好友与战网好友", true],
+      ["允许所有人公益参与", false],
+      ["监听公会口令", true],
+      ["监听密语口令", true],
+      ["监听说频道口令", false],
+      ["无营火自动暂停接待", true],
+      ["完结后延迟自动腾位", true],
+      ["腾位前发送友好密语", true],
+      ["保护好友公会不自动踢", false],
+    ];
+    const rightDefs = [
+      ["向公会共享营地冷却", true],
+      ["向好友共享营地冷却", true],
+      ["显示新营地轻提醒", true],
+      ["战斗中屏蔽新营地提醒", true],
+      ["副本中屏蔽新营地提醒", true],
+      ["显示桌面迷你状态条", true],
+      ["锁定迷你状态条位置", false],
+      ["2分/1分自动队内提醒", true],
+      ["提示音效", true],
+      ["放帐篷自动弹出主面板", true],
+    ];
+    const mkChk = (arr, x) => arr.map((it, i) => `
+      <div class="chk-row" style="left:${x}px;top:${28 + i * 24}px;" onclick="this.querySelector('.chk-box').classList.toggle('on'); const b=this.querySelector('.chk-box'); b.textContent=b.classList.contains('on')?'开':'';">
+        <span class="chk-box ${it[1] ? 'on' : ''}">${it[1] ? '开' : ''}</span>
+        <span>${it[0]}</span>
+      </div>
+    `).join("");
+
+    pageHtml = `
+      <div class="sec-hdr" style="top:8px;left:10px;width:190px;">免费公益接待规则</div>
+      <div class="sec-hdr" style="top:8px;left:214px;width:190px;">同步隐私与界面选项</div>
+      ${mkChk(leftDefs, 10)}
+      ${mkChk(rightDefs, 214)}
+
+      <div style="position:absolute;top:280px;left:10px;right:8px;display:flex;align-items:center;gap:4px;font-size:11px;">
+        <span style="width:66px;color:#D8DCE6;">免费口令:</span>
+        <input class="cb-input" style="flex:1;height:22px;" value="求组帐篷,蹭帐篷,帐篷+1,求蹭" readonly />
+      </div>
+      <div style="position:absolute;top:310px;left:10px;right:8px;display:flex;align-items:center;gap:6px;font-size:11px;">
+        <span style="width:94px;color:#D8DCE6;">停组秒 / 腾位秒:</span>
+        <input class="cb-input" style="width:52px;height:22px;text-align:center;" value="90" readonly />
+        <input class="cb-input" style="width:52px;height:22px;text-align:center;" value="3" readonly />
+        <div class="cb-btn active" style="width:84px;height:22px;margin-left:auto;">保存参数</div>
+        <div class="cb-btn" style="width:86px;height:22px;">重置位置</div>
+      </div>
+
+      <div class="honor-card">
+        <div style="font-size:12px;color:var(--gold);font-weight:600;">公益驿站荣誉统计（100% 免费互助）</div>
+        <div style="font-size:11.5px;color:#ECF0F6;">今日帮助 <span class="c-green" style="font-weight:600;">18</span> 人 | 本周 <span class="c-cyan" style="font-weight:600;">64</span> 人 | 累计 <span class="c-gold" style="font-weight:600;">286</span> 人 | 累计开摊 24 场</div>
+      </div>
+
+      <div style="position:absolute;left:10px;right:10px;bottom:14px;font-size:10px;color:#A6AEBE;">
+        快捷命令：/cb bindfire &lt;按键&gt; 绑定一键放营火 | /cb fire &lt;物品或ID&gt; 自定义营火
+      </div>
+    `;
+  }
+
+  return `
+    <div class="cb-main">
+      <div class="cb-header">
+        <div class="cb-title">CampBuddy · 露营管家</div>
+        <div class="cb-badge active">接待中 12:38</div>
+        <div class="cb-btn" style="width:96px;height:26px;margin-left:auto;">暂停接待</div>
+        <div class="cb-btn tiny" style="width:24px;height:24px;">×</div>
+      </div>
+      <div class="cb-strip">
+        <div class="cb-strip-xp">双倍 135%/150% [接近上限]</div>
+        <div class="cb-strip-fire">营火正常</div>
+        <div class="cb-strip-honor">今日公益帮助 18 人</div>
+      </div>
+      <div class="cb-tabbar">${tabBtns}</div>
+      <div class="cb-page">${pageHtml}</div>
+    </div>
+  `;
+}
+
+function renderMiniHud() {
+  return `
+    <div class="cb-minihud">
+      <div class="hud-cell" style="width:64px;">
+        <span class="hud-cell-t">双倍</span>
+        <span class="hud-cell-v c-amber">135%!</span>
+      </div>
+      <div class="hud-cell" style="width:54px;">
+        <span class="hud-cell-t">睡袋</span>
+        <span class="hud-cell-v c-green">112m</span>
+      </div>
+      <div class="hud-cell" style="width:54px;">
+        <span class="hud-cell-t">露营</span>
+        <span class="hud-cell-v c-green">55m</span>
+      </div>
+      <div class="hud-cell" style="width:54px;">
+        <span class="hud-cell-t">食物</span>
+        <span class="hud-cell-v c-green">48m</span>
+      </div>
+      <div class="hud-fire">火开</div>
+    </div>
+  `;
+}
+
+function renderToast() {
+  return `
+    <div class="cb-toast">
+      <div class="toast-title"><span class="c-green">[公会]</span> <span class="c-paladin">李 四</span> 支起了营地（剩 14:52）</div>
+      <div class="toast-sub">铁炉堡大门 (54.2, 38.7) | 空位 2/5</div>
+      <div class="toast-ops">
+        <div style="display:flex;gap:8px;">
+          <div class="cb-btn active" style="width:82px;height:22px;">导航</div>
+          <div class="cb-btn active" style="width:82px;height:22px;">求组</div>
+        </div>
+        <div class="cb-btn" style="width:68px;height:22px;">忽略</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOverview(tab) {
+  return `
+    <div class="wow-viewport">
+      <div class="scene-label">《魔兽世界：无限》16001 游戏内界面总览原型（深炭底色 + 暖金营火边框 · 中文字体零缺字规范）</div>
+
+      <div class="scene-campfire">
+        <div class="scene-tent-glow">
+          <div style="font-size:13px;color:#F8D179;font-weight:600;line-height:1.5;">
+            营火在附近 (1283391)<br/>
+            <span style="font-size:11px;color:#E5C27D;font-weight:400;">资深冒险者的探险帐篷</span>
+          </div>
+        </div>
+        <div class="scene-tent-caption">
+          默认登录主面板保持隐藏<br/>
+          放下帐篷 1 秒内自动弹出并开启 15:00 倒计时
+        </div>
+      </div>
+
+      <!-- MainFrame positioned center -->
+      <div style="position:absolute;left:452px;top:92px;">
+        ${renderMainFrame(tab, true)}
+      </div>
+      <div class="callout-pill" style="left:452px;top:62px;">① 主面板 MainFrame（436 × 580，可拖动记位 / ESC 关闭）</div>
+
+      <!-- Minimap + MinimapButton top-right -->
+      <div style="position:absolute;right:48px;top:44px;">
+        <div class="wow-minimap">
+          <div class="minimap-label">铁炉堡大门</div>
+          <div class="minimap-pin"></div>
+          <div class="cb-minimap-btn" title="左键开关主面板 / 右键控制公益接待">营</div>
+        </div>
+      </div>
+      <div class="callout-pill" style="right:24px;top:200px;">② 小地图按钮（图标 4624631）</div>
+
+      <!-- ToastAlert below minimap -->
+      <div style="position:absolute;right:24px;top:256px;">
+        ${renderToast()}
+      </div>
+      <div class="callout-pill" style="right:24px;top:338px;">③ 新营地轻提醒 ToastAlert（6s 自动淡出，战斗/副本免打扰）</div>
+
+      <!-- MiniHud bottom-left -->
+      <div style="position:absolute;left:118px;bottom:78px;">
+        ${renderMiniHud()}
+      </div>
+      <div class="callout-pill" style="left:96px;bottom:44px;">④ 桌面迷你状态条 MiniHud（4 格紧凑浮条 + 营火状态）</div>
+    </div>
+  `;
+}
+
+function render4TabsShowcase() {
+  return `
+    <div class="tabs-grid">
+      <div class="tabs-grid-header">
+        <h1>CampBuddy · 露营管家 — 4 大功能页签完整原型（1:1 还原 436 × 580 代码坐标）</h1>
+        <span>目标客户端：WoW Forever 16001 · 零商业收费 · 100% 合规互助</span>
+      </div>
+      <div class="tabs-grid-row">
+        <div class="tab-column">
+          <div class="tab-col-caption">页签 1：我的营地（轮换 / 排队补组 / 小号冷却）</div>
+          ${renderMainFrame("camp", false)}
+        </div>
+        <div class="tab-column">
+          <div class="tab-col-caption">页签 2：公会 &amp; 好友雷达（导航 / 静默求组 / 待命名单）</div>
+          ${renderMainFrame("radar", false)}
+        </div>
+        <div class="tab-column">
+          <div class="tab-col-caption">页签 3：14 项营地 Buff 图鉴（三态互斥 + 缺口呼唤）</div>
+          ${renderMainFrame("buffs", false)}
+        </div>
+        <div class="tab-column">
+          <div class="tab-col-caption">页签 4：公益设置（白名单 / 隐私开关 / 荣誉统计）</div>
+          ${renderMainFrame("settings", false)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPairShowcase(pair) {
+  const isFirst = pair === "12";
+  const title = isFirst
+    ? "CampBuddy 主面板详情（1/2）：我的营地 & 公会/好友雷达"
+    : "CampBuddy 主面板详情（2/2）：14 项营地 Buff 图鉴 & 公益设置";
+  const colA = isFirst
+    ? { cap: "页签 1：我的营地（轮换 / 排队补组 / 小号冷却）", tab: "camp" }
+    : { cap: "页签 3：14 项营地 Buff 图鉴（三态互斥 + 缺口呼唤）", tab: "buffs" };
+  const colB = isFirst
+    ? { cap: "页签 2：公会 & 好友雷达（导航 / 静默求组 / 待命名单）", tab: "radar" }
+    : { cap: "页签 4：公益设置（白名单 / 隐私开关 / 荣誉统计）", tab: "settings" };
+  return `
+    <div class="tabs-grid" style="width:960px;">
+      <div class="tabs-grid-header">
+        <h1>${title}</h1>
+        <span>436 × 580 · 1:1 代码坐标还原</span>
+      </div>
+      <div class="tabs-grid-row" style="gap:24px;">
+        <div class="tab-column">
+          <div class="tab-col-caption">${colA.cap}</div>
+          ${renderMainFrame(colA.tab, false)}
+        </div>
+        <div class="tab-column">
+          <div class="tab-col-caption">${colB.cap}</div>
+          ${renderMainFrame(colB.tab, false)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+const params = new URLSearchParams(location.search);
+const viewMode = params.get("mode") || "interactive";
+let currentTab = params.get("tab") || "camp";
+
+function switchTab(t) {
+  currentTab = t;
+  renderApp();
+}
+
+function renderApp() {
+  const root = document.getElementById("root");
+  if (viewMode === "overview") {
+    root.innerHTML = renderOverview(currentTab);
+  } else if (viewMode === "4tabs") {
+    root.innerHTML = render4TabsShowcase();
+  } else if (viewMode === "tabs12") {
+    root.innerHTML = renderPairShowcase("12");
+  } else if (viewMode === "tabs34") {
+    root.innerHTML = renderPairShowcase("34");
+  } else {
+    root.className = "mode-interactive";
+    root.innerHTML = `
+      <div class="mode-bar">
+        <span>点击主面板页签可交互预览：</span>
+        <button class="${currentTab==='camp'?'active':''}" onclick="switchTab('camp')">1. 我的营地</button>
+        <button class="${currentTab==='radar'?'active':''}" onclick="switchTab('radar')">2. 公会&amp;好友</button>
+        <button class="${currentTab==='buffs'?'active':''}" onclick="switchTab('buffs')">3. 营地Buff</button>
+        <button class="${currentTab==='settings'?'active':''}" onclick="switchTab('settings')">4. 公益设置</button>
+      </div>
+      ${renderOverview(currentTab)}
+    `;
+  }
+}
+
+renderApp();
+</script>
+</body>
+</html>

@@ -50,6 +50,7 @@
    - 禁止在定时器/非硬件事件中向野外 `SAY` / `YELL` / `CHANNEL` 调 `SendChatMessage` → 公共喊话必须由真实按钮点击或快捷键触发。
    - `PARTY` / `GUILD` / `WHISPER` 在常规事件中可用，但仍必须 `pcall` 包裹并同时监听 `ADDON_ACTION_BLOCKED` 和 `ADDON_ACTION_FORBIDDEN` 做熔断降级。
    - 放营火必须通过 `SecureActionButtonTemplate` 的 `type1="macro"` + `macrotext1="/use item:..."` 执行，并只在 `not InCombatLockdown()` 时更新属性。
+   - **严禁重写暴雪全局表引用**（如 `_G.SlashCmdList = _G.SlashCmdList or {}` 或向 `_G.UISpecialFrames` 插入含安全按钮的窗体）：即使表已存在，对全局引用本身执行赋值也会把 `SlashCmdList` 标记为插件 Taint，导致 Polestar 或原生宏执行 `/tm` → `SetRaidTarget()` 时被误判为本插件触发 `ADDON_ACTION_FORBIDDEN`！正确写法是只判断 `if type(_G.SlashCmdList) == "table" then _G.SlashCmdList["KEY"] = fn end`。
 
 4. **无限服双名制（名 + 空格 + 姓）**
    - 无限服角色名格式为 `名 姓`（由 `Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR` 分隔，默认空格），跨服时表现为 `名 姓-服务器名`。
@@ -70,6 +71,6 @@
    - FontString 锚点不要混用 `TOPLEFT` + `RIGHT`（应成对使用 `TOPLEFT`+`TOPRIGHT` 或 `BOTTOMLEFT`+`BOTTOMRIGHT` 或 `LEFT`+`RIGHT`），避免文字高度拉伸偏移。
 
 8. **无限服本地客户端与插件验证环境**
-   - 本地无限服插件目录：`/Volumes/Transcend/Games/World of Warcraft/_forever_/Interface/AddOns/`
-   - 开发联调可直接建立软链接：`ln -s /Users/tigerio/workspaces/wowaddons/camp-buddy/CampBuddy "/Volumes/Transcend/Games/World of Warcraft/_forever_/Interface/AddOns/CampBuddy"`
-   - 本地 LuaJIT 路径：`/opt/homebrew/bin/luajit`（用于 `luajit -bl` 字节码语法校验与运行 `tests/test_campbuddy.lua`）。
+   - 无限服插件目录：`<World of Warcraft>/_forever_/Interface/AddOns/`
+   - 开发联调可直接建立软链接：`ln -s <path-to-camp-buddy>/CampBuddy "<World of Warcraft>/_forever_/Interface/AddOns/CampBuddy"`
+   - 使用 `luajit` 进行 `luajit -bl` 字节码语法校验与运行 `tests/test_campbuddy.lua`。
